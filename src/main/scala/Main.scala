@@ -38,7 +38,7 @@ class RandomSourceConnector extends SourceConnector[Order] {
 }
 
 class ConsoleTargetConnector(fail: Boolean = false) extends TargetConnector[Order] {
-  var failCountdown = 10
+  private var failCountdown = 10
   override def write(data: Seq[Order]): Try[Long] = {
     if (fail && failCountdown  == 0) {
       return Failure(new Exception("No db connection"))

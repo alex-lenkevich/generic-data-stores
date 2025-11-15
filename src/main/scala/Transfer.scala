@@ -16,12 +16,12 @@ class Transfer[T <: Dto](source: SourceConnector[T], target: TargetConnector[T])
       {
         for {
           batch <- source.read(resumeToken)
-          _ <- target.write(batch.data)
-        } yield batch
+          writeErrors <- target.write(batch.data)
+        } yield batch -> writeErrors
       } match {
-        case Success(batch) =>
+        case Success((batch, writeErrors)) =>
           success += batch.data.size
-          failed += batch.failed
+          failed += batch.failed + writeErrors
           resumeToken = Some(batch.resumeToken)
           hasMore = batch.hasMore
         case Failure(err) =>
